@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Data Grid - Formula Bar | Sparklines | Pivot Table</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<base target="_blank">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="grid-header">
+            <h1 class="grid-title">Data Grid</h1>
+            <p class="grid-subtitle">Manage and analyze your data with advanced filtering, sorting, and analytics</p>
+        </div>
+
+        <!-- View Toggle Bar -->
+        <div class="view-toggle-bar" id="viewToggleBar">
+            <div class="view-tabs">
+                <button class="view-tab active" data-view="table" onclick="switchView('table')">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                    Table View
+                </button>
+                <button class="view-tab" data-view="pivot" onclick="switchView('pivot')">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+                    Pivot View
+                </button>
+            </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- FEATURE: REAL-TIME FORMULA BAR -->
+        <!-- A spreadsheet-style formula input bar that shows/edits cell formulas -->
+        <!-- ============================================================ -->
+        <div class="formula-bar" id="formulaBar">
+            <div class="formula-bar-label">
+                <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                <span id="formulaCellRef">A1</span>
+            </div>
+            <div class="formula-bar-input-wrapper">
+                <span class="formula-equals">=</span>
+                <input type="text" id="formulaInput" placeholder="Enter value or formula (e.g., =B2+C2)" autocomplete="off">
+            </div>
+            <div class="formula-bar-actions">
+                <button class="formula-btn" id="formulaCancel" onclick="cancelFormulaEdit()" title="Cancel">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+                <button class="formula-btn formula-btn-confirm" id="formulaConfirm" onclick="confirmFormulaEdit()" title="Confirm">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                </button>
+            </div>
+        </div>
+        <!-- END: REAL-TIME FORMULA BAR -->
+
+        <!-- Selection Bar -->
+        <div class="selection-bar" id="selectionBar">
+            <span class="selection-info" id="selectionInfo">0 rows selected</span>
+            <button class="btn btn-danger" onclick="deleteSelected()">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                Delete Selected
+            </button>
+        </div>
+
+        <!-- Toolbar -->
+        <div class="toolbar">
+            <div class="search-box">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                <input type="text" id="globalSearch" placeholder="Search all columns..." oninput="handleGlobalSearch(this.value)">
+            </div>
+
+            <button class="btn btn-primary" onclick="openImportModal()">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+                Import JSON
+            </button>
+
+            <button class="btn" onclick="exportSelected()">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                Export
+            </button>
+
+            <button class="btn" onclick="clearFilters()">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                Clear Filters
+            </button>
+        </div>
+
+        <!-- Quick Filters -->
+        <div class="quick-filters" id="quickFilters"></div>
+
+        <!-- ============================================================ -->
+        <!-- FEATURE: PIVOT TABLE VIEW -->
+        <!-- Drag-and-drop pivot configuration panel -->
+        <!-- ============================================================ -->
+        <div class="pivot-panel" id="pivotPanel" style="display: none;">
+            <div class="pivot-section">
+                <div class="pivot-label">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    Row Fields
+                </div>
+                <div class="pivot-dropzone" id="pivotRows" ondragover="allowDrop(event)" ondrop="dropPivotField(event, 'rows')">
+                    <span class="pivot-placeholder">Drag columns here</span>
+                </div>
+            </div>
+            <div class="pivot-section">
+                <div class="pivot-label">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    Column Fields
+                </div>
+                <div class="pivot-dropzone" id="pivotCols" ondragover="allowDrop(event)" ondrop="dropPivotField(event, 'cols')">
+                    <span class="pivot-placeholder">Drag columns here</span>
+                </div>
+            </div>
+            <div class="pivot-section">
+                <div class="pivot-label">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                    Values
+                </div>
+                <div class="pivot-dropzone" id="pivotValues" ondragover="allowDrop(event)" ondrop="dropPivotField(event, 'values')">
+                    <span class="pivot-placeholder">Drag numeric columns here</span>
+                </div>
+            </div>
+            <div class="pivot-section pivot-actions">
+                <div class="pivot-label">Aggregation</div>
+                <select class="page-size-select" id="pivotAggregation" onchange="updatePivot()">
+                    <option value="sum">Sum</option>
+                    <option value="avg">Average</option>
+                    <option value="count">Count</option>
+                    <option value="min">Min</option>
+                    <option value="max">Max</option>
+                </select>
+                <button class="btn btn-primary" onclick="generatePivot()" style="margin-top: 8px; width: 100%;">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    Generate Pivot
+                </button>
+                <button class="btn" onclick="clearPivot()" style="margin-top: 6px; width: 100%;">
+                    Clear
+                </button>
+            </div>
+            <div class="pivot-available">
+                <div class="pivot-label">Available Fields</div>
+                <div class="pivot-fields-list" id="pivotAvailableFields"></div>
+            </div>
+        </div>
+        <!-- END: PIVOT TABLE VIEW -->
+
+        <!-- Table -->
+        <div class="table-wrapper" id="tableWrapper">
+            <table id="dataTable">
+                <thead id="tableHead"></thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+            <div class="empty-state" id="emptyState" style="display: none;">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/></svg>
+                <h3>No data available</h3>
+                <p>Import JSON data or adjust your filters to see results</p>
+            </div>
+        </div>
+
+        <!-- Pivot Table Result -->
+        <div class="table-wrapper" id="pivotResultWrapper" style="display: none;">
+            <table id="pivotTable">
+                <thead id="pivotTableHead"></thead>
+                <tbody id="pivotTableBody"></tbody>
+            </table>
+        </div>
+
+        <!-- Footer Stats -->
+        <div class="footer-stats" id="footerStats"></div>
+
+        <!-- Pagination -->
+        <div class="pagination-bar">
+            <div class="pagination-info" id="paginationInfo"></div>
+            <div style="display: flex; align-items: center; gap: 16px;">
+                <select class="page-size-select" id="pageSize" onchange="changePageSize(this.value)">
+                    <option value="10">10 per page</option>
+                    <option value="25">25 per page</option>
+                    <option value="50">50 per page</option>
+                    <option value="100">100 per page</option>
+                </select>
+                <div class="pagination-controls" id="paginationControls"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Import Modal -->
+    <div class="modal-overlay" id="importModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Import JSON Data</h3>
+                <button class="modal-close" onclick="closeImportModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p style="margin-bottom: 12px; font-size: 14px; color: var(--gray-500);">Paste your JSON array below. Each object represents a row.</p>
+                <textarea class="json-textarea" id="jsonInput" placeholder='[
+  {
+    "name": "John Doe",
+    "email": "john@example.com",
+    "age": 30,
+    "status": "Active",
+    "salary": 75000
+  }
+]'></textarea>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeImportModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="importJSON()">Import Data</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
