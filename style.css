@@ -9,18 +9,18 @@
 }
 
 :root {
-    --primary: #4f46e5;
-    --primary-hover: #4338ca;
+    --primary: #000000;
+    --primary-hover: #967cc7;
     --primary-light: #eef2ff;
-    --primary-dark: #3730a3;
-    --danger: #dc2626;
-    --danger-light: #fef2f2;
-    --success: #059669;
-    --success-light: #ecfdf5;
-    --warning: #d97706;
-    --warning-light: #fffbeb;
-    --info: #0ea5e9;
-    --info-light: #f0f9ff;
+    --primary-dark: #000000;
+    --danger:#fef2f2;
+    --danger-light: #cc1400;
+    --success: #ecfdf5 ;
+    --success-light:#6baa75;
+    --warning:#fffbeb;
+    --warning-light:#ffad33;
+    --info: #f0f9ff;
+    --info-light:#4c57a9;
     --gray-50: #f9fafb;
     --gray-100: #f3f4f6;
     --gray-200: #e5e7eb;
@@ -45,8 +45,8 @@
 }
 
 body {
-    font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    font-family: 'Yuji Syuku', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    background: linear-gradient(135deg, #000000 0%, #777777 100%);
     min-height: 100vh;
     padding: 20px;
     color: var(--gray-800);
